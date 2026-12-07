@@ -15,6 +15,7 @@ function project({ principal, monthly, years, cap, floor, payoutRate, returns = 
   let annuity = principal;
   let market = principal;
   let deposited = principal;
+  const schedule = [];
   for (let y = 1; y <= years; y++) {
     const contrib = monthly * 12;
     annuity += contrib;
@@ -24,9 +25,10 @@ function project({ principal, monthly, years, cap, floor, payoutRate, returns = 
     const credited = Math.min(Math.max(r, floor), cap);
     annuity *= 1 + credited;
     market *= 1 + r; // uncapped, no floor, before fees or taxes
+    schedule.push({ year: y, indexReturn: r, creditedRate: credited, annuity, market, deposited });
   }
   const annualIncome = annuity * payoutRate;
-  return { annuity, market, deposited, annualIncome, monthlyIncome: annualIncome / 12 };
+  return { annuity, market, deposited, annualIncome, monthlyIncome: annualIncome / 12, schedule };
 }
 
 function validateInputs(values, constraints) {

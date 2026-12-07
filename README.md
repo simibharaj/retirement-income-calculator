@@ -9,7 +9,7 @@ Originally built for a retirement-planning website. This public version uses mad
 ## What it does
 - Takes a starting balance, monthly contribution, years, cap, floor and an assumed payout rate
 - Shows the illustrated annuity value, the no-cap/no-floor comparison, and an illustrated income figure
-- Pure calculation logic lives in `calculator.js` (`project()`), with tests in `test.js`
+- Pure calculation logic lives in `calculator.js` (`project()`), with tests in `test.js`. `project()` also returns a `schedule` array (year, index return, credited rate, annuity value, market value, total deposited) so you can see exactly which years the cap or floor changed the result
 
 ## Run it
 Open `index.html` in a browser. To run the tests: `node test.js`

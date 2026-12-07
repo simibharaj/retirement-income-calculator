@@ -22,6 +22,17 @@ assert.throws(() => project({ ...base, years: 1, returns: [NaN] }), /finite numb
 assert.throws(() => project({ ...base, years: 2.5 }), /whole number of years/);
 assert.throws(() => project({ ...base, years: -1 }), /whole number of years/);
 assert.strictEqual(project({ ...base, years: 0 }).annuity, 1000);
+// year-by-year schedule shows where the cap and floor changed the outcome
+const sched = project({ ...base, principal: 100000, years: 3, returns: [0.2, -0.1, 0.05] }).schedule;
+assert.strictEqual(sched.length, 3);
+assert.deepStrictEqual(sched.map((row) => row.year), [1, 2, 3]);
+assert.deepStrictEqual(sched.map((row) => row.creditedRate), [0.1, 0, 0.05]);
+assert.strictEqual(Math.round(sched[0].annuity), 110000);
+assert.strictEqual(Math.round(sched[1].market), 108000);
+const final = project({ ...base, principal: 100000, years: 3, returns: [0.2, -0.1, 0.05] });
+assert.strictEqual(sched[2].annuity, final.annuity);
+assert.strictEqual(sched[2].market, final.market);
+assert.deepStrictEqual(project({ ...base, years: 0 }).schedule, []);
 const inputConstraints = [
   { key: "principal", label: "Starting balance", min: 10000, unit: "currency" },
   { key: "monthly", label: "Monthly contribution", min: 0, unit: "currency" },
