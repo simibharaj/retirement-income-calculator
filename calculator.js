@@ -8,6 +8,10 @@
 const HYPOTHETICAL_RETURNS = [0.15, 0.08, -0.12, 0.21, -0.04, 0.11, 0.28, -0.18, 0.12, 0.05];
 
 function project({ principal, monthly, years, cap, floor, payoutRate, returns = HYPOTHETICAL_RETURNS }) {
+  // Fail loudly instead of rendering NaN or silently simulating a partial year.
+  if (!Number.isInteger(years) || years < 0) throw new RangeError("years must be a whole number of years (0 or more)");
+  if (!Array.isArray(returns) || returns.length === 0) throw new RangeError("returns must be a non-empty array");
+  if (!returns.every(Number.isFinite)) throw new RangeError("returns must contain only finite numbers");
   let annuity = principal;
   let market = principal;
   let deposited = principal;

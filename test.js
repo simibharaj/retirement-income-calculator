@@ -15,6 +15,13 @@ assert.strictEqual(Math.round(r.market), 88000);
 r = project({ principal: 0, monthly: 100, years: 2, cap: 1, floor: 0, payoutRate: 0.05, returns: [0] });
 assert.strictEqual(r.deposited, 2400);
 assert.strictEqual(Math.round(r.annualIncome), 120);
+// invalid engine inputs fail loudly instead of producing NaN or a partial year
+const base = { principal: 1000, monthly: 0, cap: 0.1, floor: 0, payoutRate: 0.05 };
+assert.throws(() => project({ ...base, years: 2, returns: [] }), /non-empty array/);
+assert.throws(() => project({ ...base, years: 1, returns: [NaN] }), /finite numbers/);
+assert.throws(() => project({ ...base, years: 2.5 }), /whole number of years/);
+assert.throws(() => project({ ...base, years: -1 }), /whole number of years/);
+assert.strictEqual(project({ ...base, years: 0 }).annuity, 1000);
 const inputConstraints = [
   { key: "principal", label: "Starting balance", min: 10000, unit: "currency" },
   { key: "monthly", label: "Monthly contribution", min: 0, unit: "currency" },
