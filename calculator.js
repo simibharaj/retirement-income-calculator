@@ -10,6 +10,14 @@ const HYPOTHETICAL_RETURNS = [0.15, 0.08, -0.12, 0.21, -0.04, 0.11, 0.28, -0.18,
 function project({ principal, monthly, years, cap, floor, payoutRate, returns = HYPOTHETICAL_RETURNS }) {
   // Fail loudly instead of rendering NaN or silently simulating a partial year.
   if (!Number.isInteger(years) || years < 0) throw new RangeError("years must be a whole number of years (0 or more)");
+  for (const [name, value] of Object.entries({ principal, monthly, cap, floor, payoutRate })) {
+    if (!Number.isFinite(value)) throw new RangeError(`${name} must be a finite number`);
+  }
+  if (principal < 0) throw new RangeError("principal must be non-negative");
+  if (monthly < 0) throw new RangeError("monthly must be non-negative");
+  if (payoutRate < 0) throw new RangeError("payoutRate must be non-negative");
+  if (floor < -1 || cap < -1) throw new RangeError("floor and cap cannot be below -100%");
+  if (floor > cap) throw new RangeError("floor cannot be higher than cap");
   if (!Array.isArray(returns) || returns.length === 0) throw new RangeError("returns must be a non-empty array");
   if (!returns.every(Number.isFinite)) throw new RangeError("returns must contain only finite numbers");
   let annuity = principal;

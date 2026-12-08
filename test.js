@@ -22,6 +22,16 @@ assert.throws(() => project({ ...base, years: 1, returns: [NaN] }), /finite numb
 assert.throws(() => project({ ...base, years: 2.5 }), /whole number of years/);
 assert.throws(() => project({ ...base, years: -1 }), /whole number of years/);
 assert.strictEqual(project({ ...base, years: 0 }).annuity, 1000);
+// Direct library calls reject invalid scalar inputs instead of silently producing misleading projections.
+for (const field of ["principal", "monthly", "cap", "floor", "payoutRate"]) {
+  assert.throws(() => project({ ...base, years: 1, [field]: NaN }), new RegExp(`${field} must be a finite number`));
+}
+assert.throws(() => project({ ...base, years: 1, principal: "1000" }), /principal must be a finite number/);
+assert.throws(() => project({ ...base, years: 1, principal: -1 }), /principal must be non-negative/);
+assert.throws(() => project({ ...base, years: 1, monthly: -1 }), /monthly must be non-negative/);
+assert.throws(() => project({ ...base, years: 1, floor: 0.2, cap: 0.1 }), /floor cannot be higher than cap/);
+assert.throws(() => project({ ...base, years: 1, floor: -1.1 }), /cannot be below -100%/);
+
 // year-by-year schedule shows where the cap and floor changed the outcome
 const sched = project({ ...base, principal: 100000, years: 3, returns: [0.2, -0.1, 0.05] }).schedule;
 assert.strictEqual(sched.length, 3);
