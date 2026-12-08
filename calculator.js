@@ -29,7 +29,8 @@ function project({ principal, monthly, years, cap, floor, payoutRate, returns = 
     annuity += contrib;
     market += contrib;
     deposited += contrib;
-    const r = returns[(y - 1) % returns.length];
+    // A simple return cannot lose more than the invested balance; match the simulator's -100% floor.
+    const r = Math.max(returns[(y - 1) % returns.length], -1);
     const credited = Math.min(Math.max(r, floor), cap);
     annuity *= 1 + credited;
     market *= 1 + r; // uncapped, no floor, before fees or taxes

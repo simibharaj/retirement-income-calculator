@@ -11,6 +11,12 @@ assert.strictEqual(Math.round(r.market), 120000);
 r = project({ principal: 100000, monthly: 0, years: 1, cap: 0.1, floor: 0, payoutRate: 0.05, returns: [-0.12] });
 assert.strictEqual(Math.round(r.annuity), 100000);
 assert.strictEqual(Math.round(r.market), 88000);
+// A simple return below -100% is treated as a total loss, never negative wealth.
+r = project({ principal: 100000, monthly: 0, years: 1, cap: 0.1, floor: 0, payoutRate: 0.05, returns: [-1.2] });
+assert.strictEqual(r.schedule[0].indexReturn, -1);
+assert.strictEqual(r.market, 0);
+assert.strictEqual(r.annuity, 100000);
+
 // contributions counted
 r = project({ principal: 0, monthly: 100, years: 2, cap: 1, floor: 0, payoutRate: 0.05, returns: [0] });
 assert.strictEqual(r.deposited, 2400);
